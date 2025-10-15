@@ -1,0 +1,52 @@
+import tensorflow as tf
+from tensorflow.keras import layers, models
+import numpy as np
+
+
+# Carregar dataset 
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+
+
+# Normalizar e ajustar 
+x_train = x_train.astype('float32') / 255.0
+x_test = x_test.astype('float32') / 255.0
+x_train = np.expand_dims(x_train, -1)
+x_test = np.expand_dims(x_test, -1)
+
+
+# Converter rótulos 
+num_classes = 10
+
+
+def build_model():
+model = models.Sequential([
+layers.Input(shape=(28,28,1)),
+layers.Conv2D(32, kernel_size=(3,3), activation='relu'),
+layers.MaxPooling2D(pool_size=(2,2)),
+layers.Conv2D(64, kernel_size=(3,3), activation='relu'),
+layers.MaxPooling2D(pool_size=(2,2)),
+layers.Flatten(),
+layers.Dense(128, activation='relu'),
+layers.Dropout(0.5),
+layers.Dense(num_classes, activation='softmax')
+])
+return model
+
+
+model = build_model()
+model.compile(optimizer='adam',
+loss='sparse_categorical_crossentropy',
+metrics=['accuracy'])
+
+
+# Treinar o modelo
+model.fit(x_train, y_train, batch_size=128, epochs=5, validation_split=0.1)
+
+
+# Avaliar no conjunto de teste
+loss, acc = model.evaluate(x_test, y_test)
+print(f'Test loss: {loss:.4f} - Test accuracy: {acc:.4f}')
+
+
+# Salvar modelo
+model.save('mnist_cnn.h5')
